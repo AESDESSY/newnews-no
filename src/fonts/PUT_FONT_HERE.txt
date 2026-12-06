@@ -1,0 +1,2 @@
+Сюда положить Hermann-GotischC.ttf (кириллическая готика, ofont.ru/view/93).
+@font-face в index.html уже ссылается на fonts/HermannGotischC.ttf.
