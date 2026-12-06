@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ОРАКУЛ — Сонник × Лента</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700;1,900&family=Forum&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#05060f; --cyan:#35e6ff; --mag:#ff4fd8; --white:#eafcff; --gold:#ffd84a; --dim:#7f8fbf;
+    --gothic:'Playfair Display', Georgia, 'Times New Roman', serif;
+    --ritual:'Forum', Georgia, serif;
+    --mono:'Consolas','DejaVu Sans Mono',monospace;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html,body{height:100%}
+  body{background:var(--bg); color:var(--white); overflow:hidden; font-family:var(--ritual);
+       -webkit-font-smoothing:antialiased; cursor:default}
+  #stage{position:fixed; inset:0; overflow:hidden}
+  #fx{position:absolute; inset:0; z-index:1}
+  .vignette{position:fixed; inset:0; z-index:40; pointer-events:none;
+    background:radial-gradient(130% 120% at 50% 42%, transparent 46%, rgba(0,0,10,.72) 100%)}
+  .scan{position:fixed; inset:0; z-index:41; pointer-events:none; opacity:.35;
+    background:repeating-linear-gradient(0deg, rgba(0,0,0,.25) 0 1px, transparent 1px 3px)}
+
+  /* ---- center oracle ---- */
+  #oracle{position:absolute; left:50%; top:26%; transform:translate(-50%,-50%); z-index:20;
+    text-align:center; pointer-events:none}
+  #sigil{font-family:var(--mono); font-size:12px; line-height:11px; letter-spacing:1px;
+    white-space:pre; text-shadow:0 0 10px rgba(53,230,255,.35); filter:drop-shadow(0 0 6px rgba(255,79,216,.25))}
+  #ring{margin-top:12px; font-family:var(--mono); font-size:22px; color:var(--gold); letter-spacing:2px;
+    text-shadow:0 0 16px var(--gold)}
+  #ring .seek{display:block; font-family:var(--ritual); font-size:11px; letter-spacing:5px; color:var(--dim);
+    margin-top:8px; text-transform:uppercase}
+
+  /* ---- news side card ---- */
+  #news{position:absolute; right:3%; top:6%; transform:translateX(30px);
+    width:min(340px,32vw); z-index:25; opacity:0; transition:opacity .9s ease, transform .9s ease;
+    background:linear-gradient(180deg, rgba(10,14,34,.86), rgba(6,8,20,.92));
+    border:1px solid rgba(53,230,255,.45); box-shadow:0 0 30px rgba(53,230,255,.18), inset 0 0 40px rgba(0,0,30,.6);
+    padding:14px 16px; backdrop-filter:blur(2px)}
+  #news.on{opacity:1; transform:translateX(0)}
+  #news .nh{font-family:var(--mono); font-size:11px; letter-spacing:1px; color:var(--cyan);
+    border-bottom:1px solid rgba(53,230,255,.3); padding-bottom:6px; margin-bottom:8px; display:flex;
+    justify-content:space-between; text-transform:uppercase}
+  #news .nh .live{color:var(--mag)}
+  #news .ntitle{font-family:var(--ritual); font-size:17px; line-height:1.3; color:var(--white); margin-bottom:6px}
+  #news .ntext{font-size:13px; line-height:1.5; color:#c7d6f5; font-family:var(--ritual)}
+  #news .rubric{display:inline-block; font-family:var(--mono); font-size:10px; letter-spacing:1px;
+    color:var(--bg); background:var(--cyan); padding:1px 6px; margin-bottom:8px; text-transform:uppercase}
+  .hit{color:var(--gold); text-shadow:0 0 10px rgba(255,216,74,.7); font-style:italic}
+
+  /* ---- bottom prophecy ---- */
+  #prophecy{position:absolute; left:50%; bottom:4%; transform:translateX(-50%); z-index:30;
+    width:min(1000px,74vw); text-align:center}
+  #prophecy .pfx{font-family:var(--gothic); font-weight:900; font-style:italic;
+    font-size:clamp(24px,3.6vw,46px); color:var(--white); text-shadow:0 0 24px rgba(234,252,255,.35);
+    line-height:1.05; display:block}
+  #ptail{font-family:var(--gothic); font-weight:700; font-style:italic;
+    font-size:clamp(14px,1.55vw,20px); color:var(--cyan); line-height:1.38; display:block; margin-top:10px;
+    text-shadow:0 0 18px rgba(53,230,255,.4); transition:opacity .5s ease;
+    max-height:40vh; overflow:hidden;
+    -webkit-mask-image:linear-gradient(180deg,#000 82%,transparent); mask-image:linear-gradient(180deg,#000 82%,transparent)}
+  #ptail .kw{color:var(--mag); text-shadow:0 0 20px rgba(255,79,216,.7); font-weight:900}
+  #ptail.fade{opacity:0}
+
+  /* ---- start veil ---- */
+  #veil{position:fixed; inset:0; z-index:100; background:radial-gradient(circle at 50% 45%, #0a0c20, #05060f 70%);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:22px; cursor:pointer}
+  #veil .eye{font-size:66px; color:var(--gold); text-shadow:0 0 40px rgba(255,216,74,.6); animation:breathe 3.2s infinite ease-in-out}
+  #veil h1{font-family:var(--gothic); font-weight:900; font-style:italic; font-size:clamp(28px,5vw,56px);
+    color:var(--white); text-shadow:0 0 30px rgba(234,252,255,.4)}
+  #veil .sub{font-family:var(--ritual); letter-spacing:6px; text-transform:uppercase; color:var(--dim); font-size:13px}
+  #veil .go{font-family:var(--mono); color:var(--cyan); border:1px solid var(--cyan); padding:10px 22px;
+    letter-spacing:3px; text-shadow:0 0 10px var(--cyan); box-shadow:0 0 24px rgba(53,230,255,.25); animation:pulse 2s infinite}
+  @keyframes breathe{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.08);opacity:1}}
+  @keyframes pulse{0%,100%{opacity:.7}50%{opacity:1}}
+  .hidden{opacity:0!important; pointer-events:none!important; transition:opacity .8s ease}
+
+  @media(max-width:760px){
+    #oracle{top:30%}
+    #sigil{font-size:10px; line-height:9px}
+    #news{right:50%; top:8%; transform:translate(50%,-10px); width:90vw}
+    #news.on{transform:translate(50%,0)}
+    #prophecy{bottom:3%; width:94vw}
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="fx"></canvas>
+
+  <div id="oracle">
+    <pre id="sigil"></pre>
+    <div id="ring"><span id="spin">⠋</span><span class="seek">оракул ищет совпадения</span></div>
+  </div>
+
+  <div id="news">
+    <div class="nh"><span>НОВОСТЬ</span><span id="news-dt" class="live">—</span></div>
+    <span class="rubric" id="news-rubric">ЛЕНТА</span>
+    <div class="ntitle" id="news-title"></div>
+    <div class="ntext" id="news-text"></div>
+  </div>
+
+  <div id="prophecy">
+    <span class="pfx">Если вам приснилось</span>
+    <span id="ptail">…</span>
+  </div>
+</div>
+
+<div class="vignette"></div>
+<div class="scan"></div>
+
+<div id="veil">
+  <div class="eye">👁</div>
+  <h1>ОРАКУЛ</h1>
+  <div class="sub">сонник миллера × новостная лента</div>
+  <div class="go">НАЖМИТЕ, ЧТОБЫ НАЧАТЬ РИТУАЛ ▸</div>
+</div>
+
+<script>
+/* ===================== Russian Porter stemmer ===================== */
+const RVRE=/^(.*?[аеиоуыэюя])(.*)$/;
+const PG=/([ая](в|вши|вшись)|(ив|ивши|ившись|ыв|ывши|ывшись))$/;
+const REFL=/(с[яь])$/;
+const ADJ=/(ее|ие|ые|ое|ими|ыми|ей|ий|ый|ой|ем|им|ым|ом|его|ого|ему|ому|их|ых|ую|юю|ая|яя|ою|ею)$/;
+const PART=/((ивш|ывш|ующ)|([ая](ем|нн|вш|ющ|щ)))$/;
+const VERB=/((ила|ыла|ена|ейте|уйте|ите|или|ыли|ей|уй|ил|ыл|им|ым|ен|ило|ыло|ено|ят|ует|уют|ит|ыт|ены|ить|ыть|ишь|ую|ю)|([ая](ла|на|ете|йте|ли|й|л|ем|н|ло|но|ет|ют|ны|ть|ешь|нно)))$/;
+const NOUN=/(а|ев|ов|ие|ье|е|иями|ями|ами|еи|ии|и|ией|ей|ой|ий|й|иям|ям|ием|ем|ам|ом|о|у|ах|иях|ях|ы|ь|ию|ью|ю|ия|ья|я)$/;
+const DERIV=/[^аеиоуыэюя][аеиоуыэюя]+[^аеиоуыэюя]+[аеиоуыэюя].*(сть?)$/;
+const DER=/ость?$/; const SUP=/(ейше|ейш)$/; const RI=/и$/; const RP=/ь$/; const NN=/нн$/;
+function stem(w){
+  w=(w||'').toLowerCase().replace(/ё/g,'е'); const m=RVRE.exec(w); if(!m) return w;
+  const pre=m[1]; let rv=m[2]; let t=rv.replace(PG,'');
+  if(t===rv){ rv=rv.replace(REFL,''); t=rv.replace(ADJ,'');
+    if(t!==rv){ rv=t.replace(PART,''); } else { t=rv.replace(VERB,''); rv=(t===rv)?rv.replace(NOUN,''):t; }
+  } else rv=t;
+  rv=rv.replace(RI,''); if(DERIV.test(rv)) rv=rv.replace(DER,'');
+  t=rv.replace(RP,''); if(t===rv){ rv=rv.replace(SUP,'').replace(NN,'н').replace(RP,''); } else rv=t;
+  return pre+rv;
+}
+const STOP=new Set('и в во на с со о об от до из за по для как что это тот так уже или над под при про без у к ко но да не ни же бы ли их его ее её им ею они оно она он мы вы ты я все весь был была было были есть'.split(/\s+/));
+const tok=s=>(s.toLowerCase().match(/[а-яё]+/g)||[]);
+
+/* ===================== data + index ===================== */
+const $=id=>document.getElementById(id);
+let DICT=[], INDEX=new Map(), NEWS=[], feedLabel='ДЕМО', queue=[];
+function buildIndex(){
+  INDEX=new Map();
+  DICT.forEach((e,idx)=>{
+    const words=tok(e.w).filter(x=>x.length>=3 && !STOP.has(x));
+    const stems=[...new Set(words.map(stem))].filter(s=>s.length>=3);
+    e._stems=stems;
+    stems.forEach(s=>{ if(!INDEX.has(s)) INDEX.set(s,[]); INDEX.get(s).push(idx); });
+  });
+}
+function match(item){
+  const toks=tok(item.title+' '+item.text).filter(x=>x.length>=3 && !STOP.has(x));
+  const ns=new Set(toks.map(stem)); const cand=new Map();
+  ns.forEach(s=>{ const a=INDEX.get(s); if(a) a.forEach(i=>cand.set(i,(cand.get(i)||0)+1)); });
+  let best=null,bs=-1;
+  cand.forEach((cnt,idx)=>{ const e=DICT[idx]; const need=e._stems.length; const full=cnt>=need;
+    if(need>1&&!full) return; let sc=(full?1000:0)+(need>1?400:0)+e.w.length*3+Math.random()*20;
+    if(sc>bs){bs=sc; best={idx,e};}});
+  return best;
+}
+
+/* ===================== generative ascii sigil ===================== */
+const SIGCH=' ░▒▓█▚▞◆●■✦✧+·*';
+const PAL=['#35e6ff','#ffd84a','#ff4fd8','#eafcff','#7f8fbf'];
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+let sigGrid=null, sigW=29, sigH=19;
+function makeSigil(word){
+  const W=sigW,H=sigH,half=Math.ceil(W/2);
+  const rnd=mulberry32(hashStr(word)||1); const g=[];
+  for(let y=0;y<H;y++){ g[y]=[];
+    for(let x=0;x<half;x++){
+      const cy=(y/(H-1))-0.5, cx=(x/(W-1))-0.5; const d=Math.sqrt(cx*cx+cy*cy);
+      const on=rnd()>(0.28+d*0.95);
+      g[y][x]= on ? {ch:1+Math.floor(rnd()*(SIGCH.length-1)), col:PAL[Math.floor(rnd()*PAL.length)]} : null;
+    }
+  }
+  sigGrid={g,W,H,half};
+}
+function drawSigil(){
+  if(!sigGrid) return; const {g,W,H,half}=sigGrid; let out='';
+  for(let y=0;y<H;y++){ let row=[];
+    for(let x=0;x<half;x++) row[x]=g[y][x];
+    for(let x=0;x<W-half;x++) row[half+x]=g[y][half-1-x];
+    for(let x=0;x<W;x++){ const c=row[x];
+      if(!c){ out+=' '; continue; }
+      // occasional flicker
+      const ch = (Math.random()<0.03)? SIGCH[1+Math.floor(Math.random()*(SIGCH.length-1))] : SIGCH[c.ch];
+      out+=`<span style="color:${c.col}">${ch}</span>`;
+    }
+    out+='\n';
+  }
+  $('sigil').innerHTML=out;
+}
+
+/* ===================== canvas FX: bubbles + digits + grid ===================== */
+const cv=$('fx'); const ctx=cv.getContext('2d'); let W=0,H=0,DPR=1;
+function resize(){ DPR=Math.min(2,window.devicePixelRatio||1); W=cv.width=innerWidth*DPR; H=cv.height=innerHeight*DPR;
+  cv.style.width=innerWidth+'px'; cv.style.height=innerHeight+'px'; placeNodes(); }
+addEventListener('resize',resize);
+
+let nodes=[], bubbles=[], parts=[];
+function placeNodes(){
+  nodes=[]; const cols=6, rows=4; const mx=W*0.12, my=H*0.14, gw=(W-2*mx)/(cols-1), gh=(H-2*my)/(rows-1);
+  for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){
+    if(Math.random()<0.22) continue;
+    const x=mx+c*gw+(Math.random()-.5)*gw*0.5, y=my+r*gh+(Math.random()-.5)*gh*0.5;
+    const dec=Math.random()<0.5;
+    nodes.push({x,y, dec, val:'', t:Math.random()*100, col: Math.random()<0.5?'#35e6ff':'#ff4fd8'});
+  }
+}
+function nodeVal(n){ return n.dec? ('0.'+String(Math.floor(Math.random()*1000)).padStart(3,'0'))
+                               : String(Math.floor(Math.random()*90)+10); }
+function spawnBubble(x,y,big){
+  const r0=big? 6:2;
+  bubbles.push({x: x??(Math.random()*W), y: y??(H*0.5+Math.random()*H*0.4),
+    r:r0, rMax:(big?34:10)+Math.random()*(big?30:16), vy:-(0.15+Math.random()*0.5)*DPR,
+    vx:(Math.random()-.5)*0.3*DPR, col:Math.random()<0.5?'#35e6ff':(Math.random()<0.5?'#ff4fd8':'#eafcff'),
+    grow:(big?0.5:0.22)*DPR, life:1});
+}
+function pop(b){
+  const n=6+Math.floor(Math.random()*6);
+  for(let i=0;i<n;i++){ const a=(i/n)*Math.PI*2;
+    parts.push({x:b.x,y:b.y, vx:Math.cos(a)*(0.6+Math.random()*1.2)*DPR, vy:Math.sin(a)*(0.6+Math.random()*1.2)*DPR,
+      life:1, col:b.col}); }
+}
+let spinAng=0, frame=0;
+function fxTick(){
+  frame++;
+  ctx.clearRect(0,0,W,H);
+  // faint grid links
+  ctx.lineWidth=1*DPR;
+  for(let i=0;i<nodes.length;i++) for(let j=i+1;j<nodes.length;j++){
+    const a=nodes[i], b=nodes[j]; const dx=a.x-b.x, dy=a.y-b.y; const d=Math.hypot(dx,dy);
+    if(d<W*0.17){ ctx.strokeStyle='rgba(53,230,255,'+(0.05*(1-d/(W*0.17)))+')'; ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke(); }
+  }
+  // digit nodes (cycling numbers)
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.font=(12*DPR)+'px Consolas, monospace';
+  nodes.forEach(n=>{
+    n.t++; if(n.t%4===0 || !n.val) n.val=nodeVal(n);
+    ctx.save();
+    ctx.shadowColor=n.col; ctx.shadowBlur=8*DPR;
+    ctx.fillStyle=n.col; ctx.globalAlpha=0.5+0.5*Math.abs(Math.sin(n.t*0.05));
+    // tiny box like the ref
+    ctx.strokeStyle='rgba(53,230,255,.25)'; ctx.globalAlpha*=0.9;
+    const bw=36*DPR, bh=18*DPR; ctx.strokeRect(n.x-bw/2,n.y-bh/2,bw,bh);
+    ctx.fillText(n.val, n.x, n.y);
+    ctx.restore();
+    if(Math.random()<0.02) spawnBubble(n.x+(Math.random()-.5)*40*DPR, n.y, false);
+  });
+  // bubbles
+  bubbles.forEach(b=>{ b.r+=b.grow; b.y+=b.vy; b.x+=b.vx;
+    const a=Math.max(0,0.5*(1-b.r/b.rMax));
+    ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,Math.PI*2);
+    ctx.strokeStyle=b.col; ctx.globalAlpha=0.35+a; ctx.lineWidth=1.3*DPR;
+    ctx.shadowColor=b.col; ctx.shadowBlur=12*DPR; ctx.stroke();
+    // inner sheen
+    ctx.globalAlpha=a*0.5; ctx.beginPath(); ctx.arc(b.x-b.r*0.3,b.y-b.r*0.3,b.r*0.25,0,Math.PI*2); ctx.fillStyle=b.col; ctx.fill();
+    ctx.globalAlpha=1; ctx.shadowBlur=0;
+  });
+  bubbles=bubbles.filter(b=>{ if(b.r>=b.rMax){ pop(b); if(window.__sfx)__sfx.pop(); return false;} return b.y>-40; });
+  // pop particles
+  parts.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; p.vx*=0.94; p.vy*=0.94; p.life-=0.045;
+    ctx.globalAlpha=Math.max(0,p.life); ctx.fillStyle=p.col; ctx.shadowColor=p.col; ctx.shadowBlur=8*DPR;
+    ctx.beginPath(); ctx.arc(p.x,p.y,2*DPR,0,Math.PI*2); ctx.fill(); ctx.globalAlpha=1; ctx.shadowBlur=0; });
+  parts=parts.filter(p=>p.life>0);
+  // spinning loader glyph (always searching)
+  if(frame%5===0){ const S='⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏'; const el=$('spin'); if(el) el.textContent=S[(frame/5|0)%S.length]; }
+  // central spinning ring
+  spinAng+=0.05; const cx=W*0.5, cy=H*0.26, R=96*DPR;
+  ctx.save(); ctx.translate(cx,cy); ctx.rotate(spinAng);
+  for(let i=0;i<12;i++){ const a=(i/12)*Math.PI*2; ctx.globalAlpha=0.15+0.5*((i%4)/4);
+    ctx.fillStyle=i%2?'#35e6ff':'#ff4fd8'; ctx.shadowColor=ctx.fillStyle; ctx.shadowBlur=10*DPR;
+    ctx.beginPath(); ctx.arc(Math.cos(a)*R,Math.sin(a)*R,2.4*DPR,0,Math.PI*2); ctx.fill(); }
+  ctx.restore(); ctx.globalAlpha=1; ctx.shadowBlur=0;
+  if(frame%3===0) drawSigil();
+  requestAnimationFrame(fxTick);
+}
+
+/* ===================== reveal ===================== */
+function highlight(text, stems){ return text.replace(/[а-яёА-ЯЁ]+/g, w=> stems.includes(stem(w))? `<span class="hit">${w}</span>` : w); }
+const pad=n=>String(n).padStart(2,'0');
+function reveal(item,m){
+  const e=m.e;
+  // prophecy: prefix fixed, only tail changes
+  const tail=$('ptail'); tail.classList.add('fade');
+  setTimeout(()=>{
+    tail.innerHTML=` <span class="kw">«${e.w.toLowerCase()}»</span> — ${e.t}`;
+    tail.classList.remove('fade');
+  },500);
+  makeSigil(e.w);
+  // news card
+  const now=new Date();
+  $('news-dt').textContent=feedLabel+' · '+pad(now.getDate())+'.'+pad(now.getMonth()+1)+' '+pad(now.getHours())+':'+pad(now.getMinutes())+':'+pad(now.getSeconds());
+  $('news-rubric').textContent=item.rubric||'ЛЕНТА';
+  $('news-title').innerHTML=highlight(item.title, e._stems);
+  $('news-text').innerHTML=highlight(item.text, e._stems);
+  const card=$('news'); card.classList.remove('on'); void card.offsetWidth; card.classList.add('on');
+  // burst of bubbles + chime
+  const cx=W*0.5, cy=H*0.5; for(let i=0;i<10;i++) spawnBubble(cx+(Math.random()-.5)*200*DPR, cy+(Math.random()-.3)*120*DPR, true);
+  if(window.__sfx) __sfx.chime();
+}
+
+/* ===================== scan loop ===================== */
+let running=false;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function nextProphecy(){
+  if(!NEWS.length) return;
+  if(!queue.length) queue=shuffle(NEWS.slice());
+  // find next item that matches
+  for(let tries=0; tries<NEWS.length; tries++){
+    if(!queue.length) queue=shuffle(NEWS.slice());
+    const item=queue.shift(); const m=match(item);
+    if(m){ reveal(item,m); return; }
+  }
+}
+
+/* ===================== live feed (best effort; blocked under artifact CSP) ===================== */
+async function tryLive(){
+  const FEED='https://tass.ru/rss/v2.xml';
+  const PROX=[u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u),
+              u=>'https://corsproxy.io/?url='+encodeURIComponent(u)];
+  for(const p of PROX){ try{
+    const r=await fetch(p(FEED),{signal:AbortSignal.timeout(7000)}); if(!r.ok) continue;
+    const xml=new DOMParser().parseFromString(await r.text(),'text/xml');
+    const items=[...xml.querySelectorAll('item')].slice(0,40).map(it=>({
+      rubric:(it.querySelector('category')?.textContent||'ТАСС').toUpperCase(),
+      title:(it.querySelector('title')?.textContent||'').trim(),
+      text:(it.querySelector('description')?.textContent||'').replace(/<[^>]+>/g,'').trim()
+    })).filter(x=>x.title);
+    if(items.length>=3) return items;
+  }catch(e){} }
+  return null;
+}
+
+/* ===================== audio (Web Audio, procedural) ===================== */
+function initAudio(){
+  const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return null;
+  const ac=new AC(); const master=ac.createGain(); master.gain.value=0.22; master.connect(ac.destination);
+  // ambient drone
+  const lp=ac.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=520; lp.connect(master);
+  [55,55.4,82.5].forEach(f=>{ const o=ac.createOscillator(); o.type='sawtooth'; o.frequency.value=f;
+    const g=ac.createGain(); g.gain.value=0.12; o.connect(g); g.connect(lp); o.start();
+    const lfo=ac.createOscillator(); lfo.frequency.value=0.07+Math.random()*0.1; const lg=ac.createGain(); lg.gain.value=0.05;
+    lfo.connect(lg); lg.connect(g.gain); lfo.start(); });
+  let lastPop=0;
+  function pop(){ const now=ac.currentTime; if(now-lastPop<0.04) return; lastPop=now;
+    const o=ac.createOscillator(); o.type='sine'; o.frequency.setValueAtTime(600+Math.random()*700,now);
+    o.frequency.exponentialRampToValueAtTime(180,now+0.12);
+    const g=ac.createGain(); g.gain.setValueAtTime(0.14,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.14);
+    o.connect(g); g.connect(master); o.start(now); o.stop(now+0.16); }
+  function chime(){ const now=ac.currentTime; [523.25,659.25,783.99,1046.5].forEach((f,i)=>{
+    const o=ac.createOscillator(); o.type='triangle'; o.frequency.value=f;
+    const g=ac.createGain(); const t=now+i*0.07; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(0.12,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.001,t+0.9); o.connect(g); g.connect(master); o.start(t); o.stop(t+1); }); }
+  return {ac,pop,chime};
+}
+
+/* ===================== boot ===================== */
+async function load(){
+  DICT=await (await fetch('sonnik.json')).json(); buildIndex();
+  let live=await tryLive();
+  if(live){ NEWS=live; feedLabel='ТАСС·LIVE'; }
+  else { NEWS=await (await fetch('news_fallback.json')).json(); feedLabel='ДЕМО·лента'; }
+}
+function start(){
+  if(running) return; running=true;
+  try{ window.__sfx=initAudio(); if(__sfx) __sfx.ac.resume(); }catch(e){}
+  $('veil').classList.add('hidden'); setTimeout(()=>$('veil').style.display='none',900);
+  nextProphecy();
+  setInterval(nextProphecy, 6500);
+}
+resize(); requestAnimationFrame(fxTick);
+load();
+$('veil').addEventListener('click', ()=>{ if(NEWS.length) start(); else { load().then(start); } });
+</script>
+</body>
+</html>

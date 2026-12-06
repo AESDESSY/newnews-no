@@ -1,0 +1,32 @@
+name: refresh-feed
+# Живая лента без браузерных CORS/CSP: раз в 15 минут тянем RSS ТАСС на сборке
+# и коммитим src/news.json. Страница читает свой же news.json (origin = self).
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  feed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch TASS RSS
+        run: python3 tools/fetch_feed.py
+      - name: Commit if changed
+        run: |
+          if [ -n "$(git status --porcelain src/news.json)" ]; then
+            git config user.name  "oracle-feed-bot"
+            git config user.email "oracle-feed-bot@users.noreplace"
+            git add src/news.json
+            git commit -m "feed: refresh news.json"
+            git push
+          else
+            echo "no change"
+          fi
