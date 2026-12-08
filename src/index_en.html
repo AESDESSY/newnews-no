@@ -14,6 +14,7 @@
     --goth2:'UnifrakturMaguntia','Playfair Display',Georgia,serif;
     --px:4px;
     --step-clip:polygon(0 12px,6px 12px,6px 6px,12px 6px,12px 0,calc(100% - 12px) 0,calc(100% - 12px) 6px,calc(100% - 6px) 6px,calc(100% - 6px) 12px,100% 12px,100% calc(100% - 12px),calc(100% - 6px) calc(100% - 12px),calc(100% - 6px) calc(100% - 6px),calc(100% - 12px) calc(100% - 6px),calc(100% - 12px) 100%,12px 100%,12px calc(100% - 6px),6px calc(100% - 6px),6px calc(100% - 12px),0 calc(100% - 12px));
+    --bone-clip:polygon(0 20px,8px 20px,8px 12px,12px 12px,12px 8px,20px 8px,20px 0,calc(100% - 20px) 0,calc(100% - 20px) 8px,calc(100% - 12px) 8px,calc(100% - 12px) 12px,calc(100% - 8px) 12px,calc(100% - 8px) 20px,100% 20px,100% calc(100% - 20px),calc(100% - 8px) calc(100% - 20px),calc(100% - 8px) calc(100% - 12px),calc(100% - 12px) calc(100% - 12px),calc(100% - 12px) calc(100% - 8px),calc(100% - 20px) calc(100% - 8px),calc(100% - 20px) 100%,20px 100%,20px calc(100% - 8px),12px calc(100% - 8px),12px calc(100% - 12px),8px calc(100% - 12px),8px calc(100% - 20px),0 calc(100% - 20px));
     --ritual:'Forum', Georgia, serif;
     --mono:'Consolas','DejaVu Sans Mono',monospace;
   }
@@ -64,10 +65,18 @@
   #news{position:absolute; left:0; top:0; width:min(300px,92vw); z-index:25; opacity:0; transition:opacity .7s ease;
     filter:drop-shadow(0 0 14px rgba(53,230,255,.3))}
   #news.on{opacity:1}
-  .nwin{padding:5px; clip-path:var(--step-clip); image-rendering:pixelated;
-    background-color:#12305a; background-image:conic-gradient(#35e6ff 25%,#1b4e7c 0 50%,#35e6ff 0 75%,#1b4e7c 0); background-size:4px 4px}
+  .nwin{position:relative; padding:8px 9px; clip-path:var(--step-clip); image-rendering:pixelated;
+    background-color:#3a3730; background-image:
+      radial-gradient(circle at 5px 5px,#eafcff 0 1.5px,#8d9acb 2px,transparent 3px),
+      radial-gradient(circle at calc(100% - 5px) 5px,#eafcff 0 1.5px,#8d9acb 2px,transparent 3px),
+      radial-gradient(circle at 5px calc(100% - 5px),#eafcff 0 1.5px,#8d9acb 2px,transparent 3px),
+      radial-gradient(circle at calc(100% - 5px) calc(100% - 5px),#eafcff 0 1.5px,#8d9acb 2px,transparent 3px),
+      repeating-linear-gradient(90deg,transparent 0 22px,#3a3730 22px 24px),
+      conic-gradient(#d8d2c0 25%,#9a927c 0 50%,#d8d2c0 0 75%,#9a927c 0);
+    background-size:auto,auto,auto,auto,auto,4px 4px}
+  .nwin::after{content:''; position:absolute; left:14px; right:14px; bottom:-3px; height:3px; background:#35e6ff; box-shadow:0 0 8px #35e6ff; pointer-events:none}
   .nin{position:relative; padding:10px 14px 12px; max-height:240px; overflow:hidden;
-    background:linear-gradient(180deg, #0a0e22, #060814); box-shadow:inset 0 0 0 2px #000, inset 0 0 36px rgba(0,0,30,.7)}
+    background:linear-gradient(180deg, #0a0e22, #060814); box-shadow:inset 0 0 0 2px #000, inset 0 0 0 4px #1d1b17, inset 0 0 36px rgba(0,0,30,.7)}
   .nin::after,#prophecy .pinner::after{content:''; position:absolute; inset:0; pointer-events:none; opacity:.06;
     background:conic-gradient(#fff 25%,transparent 0 50%,#fff 0 75%,transparent 0) 0 0/4px 4px; image-rendering:pixelated}
   #news .nh{font-family:var(--mono); font-size:11px; letter-spacing:1px; color:var(--cyan);
@@ -83,19 +92,27 @@
   .hit{color:var(--gold); text-shadow:0 0 10px rgba(255,216,74,.7); font-style:italic}
 
   /* ---- prophecy: fixed-size gothic floating window (teleports by JS, no transitions) ---- */
-  #prophecy{position:absolute; left:0; top:0; z-index:30; width:min(560px,94vw); height:280px;
+  #prophecy{position:absolute; left:0; top:0; z-index:30; width:min(560px,94vw); height:312px;
     filter:drop-shadow(0 0 16px rgba(255,79,216,.28)) drop-shadow(0 0 3px rgba(255,216,74,.25))}
   #prophecy.cut .pframe{animation:cutflash .24s steps(3,end)}
   @keyframes cutflash{0%{filter:brightness(2.6)}50%{filter:brightness(.6)}100%{filter:none}}
-  .pframe{position:absolute; inset:0; padding:6px; clip-path:var(--step-clip); image-rendering:pixelated;
-    background-color:#59618f; background-image:conic-gradient(#cdd6e8 25%,#59618f 0 50%,#cdd6e8 0 75%,#59618f 0); background-size:4px 4px}
+  .pframe{position:absolute; inset:0; padding:20px 21px 19px; clip-path:var(--bone-clip); image-rendering:pixelated;
+    background-color:#3a3730; background-image:conic-gradient(#9a927c 25%,#3a3730 0 50%,#9a927c 0 75%,#3a3730 0); background-size:4px 4px}
+  /* bone ornament layer: drawn once per size by a tiny pixel painter (see boneInit), sits over the frame band only */
+  #prophecy .spr{z-index:4}
+  #prophecy .bone{position:absolute; left:-40px; top:-40px; pointer-events:none; z-index:3; image-rendering:pixelated; image-rendering:crisp-edges}
+  #prophecy.cut .bone{animation:cutflash .24s steps(3,end)}
   #prophecy .pinner{position:relative; height:100%; display:flex; flex-direction:column; overflow:hidden;
     background:radial-gradient(120% 90% at 50% 40%, #150c2a, #05060f 75%);
-    box-shadow:inset 0 0 0 2px #000, inset 0 0 40px rgba(255,79,216,.18)}
-  .pbar{flex:none; display:flex; align-items:center; gap:6px; padding:4px 8px; border-bottom:2px solid #000;
+    box-shadow:inset 0 0 0 2px #000, inset 0 0 0 4px #1d1b17, inset 0 0 40px rgba(255,79,216,.18)}
+  .pbar{flex:none; display:flex; align-items:center; gap:6px; padding:3px 8px; border-bottom:2px solid #000;
     font-family:var(--mono); font-size:10px; letter-spacing:2px; color:var(--white); text-transform:uppercase;
-    background-color:#3a2a66; background-image:conic-gradient(#4b3685 25%,transparent 0 50%,#4b3685 0 75%,transparent 0); background-size:4px 4px}
-  .pbtn{border:2px solid #cdd6e8; padding:0 4px; line-height:11px; color:var(--gold); background:#0a0c20}
+    background-color:#2b2650; background-image:conic-gradient(#4b3685 25%,transparent 0 50%,#4b3685 0 75%,transparent 0); background-size:4px 4px;
+    box-shadow:inset 0 2px 0 #8d9acb, inset 0 -2px 0 #1a1636}
+  .pbtn{border:2px solid #000; padding:0 5px; line-height:11px; color:#1a1636; font-weight:bold;
+    background:linear-gradient(180deg,#eafcff 0 30%,#aab6d8 30% 60%,#6b7aa8 60%);
+    box-shadow:inset 1px 1px 0 #fff, inset -1px -1px 0 #3d4672, 0 0 6px rgba(53,230,255,.35)}
+  .pbtn:nth-child(2){color:#7a0f2e} .pbtn:nth-child(3){color:#0b5a6a}
   .ptit{flex:1; text-align:center; text-shadow:0 0 8px var(--mag); white-space:nowrap; overflow:hidden}
   .pbody{flex:1; min-height:0; display:flex; flex-direction:column; padding:12px 20px 8px; text-align:center}
   #prophecy .pfx{flex:none; display:block; font-family:var(--goth2); font-weight:400; font-style:normal; font-synthesis:none;
@@ -124,7 +141,7 @@
   @media(max-width:760px){
     :root{--px:3px}
     #sigil{font-size:10px; line-height:9px}
-    #prophecy{height:224px}
+    #prophecy{height:248px}
     #prophecy .pfx{font-size:23px}
     #ptail{font-size:15px}
     .pbody{padding:8px 12px 6px}
@@ -174,8 +191,9 @@
         <span id="ptail">…</span>
       </div>
     </div></div>
-    <canvas class="spr" data-spr="hound" style="left:14px;bottom:calc(100% - 7px)"></canvas>
-    <canvas class="spr cool" data-spr="gargoyle" style="right:16px;bottom:calc(100% - 7px)"></canvas>
+    <canvas class="bone" id="bone" aria-hidden="true"></canvas>
+    <canvas class="spr" data-spr="hound" style="left:58px;bottom:calc(100% - 7px)"></canvas>
+    <canvas class="spr cool" data-spr="gargoyle" style="right:58px;bottom:calc(100% - 7px)"></canvas>
     <canvas class="spr" data-spr="skull" style="left:-6px;bottom:-6px;filter:drop-shadow(0 0 4px #ffd84a)"></canvas>
     <canvas class="spr" data-spr="skull" style="right:-6px;bottom:-6px;filter:drop-shadow(0 0 4px #ffd84a)"></canvas>
   </div>
@@ -432,14 +450,14 @@ function oracleRect(pad){
 function placeWindows(){
   const P=$('prophecy'), N=$('news'); const vw=innerWidth, vh=innerHeight;
   const pw=P.offsetWidth, ph=P.offsetHeight, nw=N.offsetWidth, nh=N.offsetHeight;
-  const px_=vw<760?3:4, M=10, TOP=12*px_+14, BOT=14;
+  const px_=vw<760?3:4, M=14, TOP=(vw<760?72:58), BOT=16, OH=28;
   const rnd=(a,b)=>a+Math.random()*Math.max(0,b-a), clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   const set=(el,x,y)=>{ el.style.left=Math.round(x)+'px'; el.style.top=Math.round(y)+'px'; };
   for(let pass=0;pass<3;pass++){
     const O=oracleRect([18,4,-40][pass]), GAP=[vw<760?44:76,30,24][pass];
     for(let i=0;i<80;i++){
       const x=rnd(M,vw-pw-M), y=rnd(TOP,vh-ph-BOT); const pr={l:x,t:y,r:x+pw,b:y+ph};
-      if(hitR({l:pr.l,r:pr.r,b:pr.b,t:pr.t-12*px_},O)) continue; // sprites perch above the frame
+      if(hitR({l:pr.l,r:pr.r,b:pr.b,t:pr.t-OH},O)) continue; // sprites perch above the frame
       const opts=shuffle(['r','l','b','a']);
       for(const k of opts){
         let nx,ny;
@@ -449,7 +467,7 @@ function placeWindows(){
         else { nx=clamp(x+rnd(-40,pw-nw+40),M,vw-nw-M); ny=pr.t-GAP*0.6-nh-12*px_*0.5; }
         const nr={l:nx,t:ny,r:nx+nw,b:ny+nh};
         if(nr.l<M-1||nr.r>vw-M+1||nr.t<TOP-1||nr.b>vh-BOT+1) continue;
-        if(hitR({l:nr.l,r:nr.r,b:nr.b,t:nr.t-10*px_},O)||hitR(nr,{l:pr.l,r:pr.r,b:pr.b,t:pr.t-12*px_})) continue;
+        if(hitR({l:nr.l,r:nr.r,b:nr.b,t:nr.t-10*px_},O)||hitR(nr,{l:pr.l,r:pr.r,b:pr.b,t:pr.t-OH})) continue;
         set(P,x,y); set(N,nx,ny); return true;
       }
     }
@@ -586,6 +604,90 @@ function start(){
 resize(); requestAnimationFrame(fxTick);
 load();
 $('veil').addEventListener('click', ()=>{ if(NEWS.length) start(); else { load().then(start); } });
+</script>
+<script>
+/* ===== bone frame painter (visual only): vertebrae, ribs, gargoyles, skulls, rivets, cables for #prophecy ===== */
+(function(){
+  const P=document.getElementById('prophecy'), cv=document.getElementById('bone'); if(!P||!cv) return;
+  const U=4, PAD=10, K='#0a0907', D='#3a3730', M='#9a927c', L='#d8d2c0', C='#eafcff', C2='#8d9acb';
+  function paint(){
+    const cw=Math.ceil(P.offsetWidth/U), ch=Math.ceil(P.offsetHeight/U); if(!cw||!ch) return;
+    cv.width=cw+PAD*2; cv.height=ch+PAD*2; cv.style.width=cv.width*U+'px'; cv.style.height=cv.height*U+'px';
+    cv.style.left=cv.style.top=(-PAD*U)+'px';
+    const g=cv.getContext('2d'); g.clearRect(0,0,cv.width,cv.height);
+    const px=(x,y,c)=>{ g.fillStyle=c; g.fillRect(x+PAD,y+PAD,1,1); };
+    const art=(rows,x0,y0,pal)=>{ rows.forEach((r,j)=>{ for(let i=0;i<r.length;i++){ const ch_=r[i]; if(ch_!=='.') px(x0+i,y0+j,pal[ch_]||'#f0f'); } }); };
+    const mir=h=>h.map(r=>r+[...r].slice(0,-1).reverse().join(''));
+    const mirF=h=>h.map(r=>r+[...r].reverse().join(''));
+    const pal={K:K,D:D,M:M,L:L,C:C,c:C2,e:'#ffd84a',E:'#ff4fd8',W:'#fff6d0'};
+    /* bone block with outline, bevel and dither; rounded corners */
+    function block(x,y,w,h,flip){
+      for(let j=0;j<h;j++) for(let i=0;i<w;i++){
+        const ex=(i===0||i===w-1), ey=(j===0||j===h-1);
+        if(ex&&ey) continue;
+        let c;
+        if(ex||ey) c=K;
+        else { const lx=flip? (w-1-i):i; c = (lx===1||j===1)? L : ((i+j)&1? M : L); if(j===h-2||lx===w-2) c=(i+j)&1? D:M; }
+        px(x+i,y+j,c);
+      }
+    }
+    const rivet=(x,y)=>{ px(x,y,C); px(x+1,y,C2); px(x,y+1,C2); px(x+1,y+1,K); };
+    /* side vertebrae */
+    let n=0;
+    for(let y=11;y+6<=ch-11;y+=8,n++){
+      block(0,y,5,6,false); block(cw-5,y,5,6,true);
+      if(n%3===1){ rivet(1,y+2); rivet(cw-4,y+2); }
+    }
+    /* top / bottom ribs */
+    const sk=Math.floor(cw/2);
+    n=0;
+    for(let x=13;x+7<=cw-13;x+=8,n++){
+      if(Math.abs(x+3-sk)<10) continue;
+      block(x,0,7,5,false); block(x,ch-5,7,5,true);
+      if(n%3===1){ rivet(x+2,1); rivet(x+2,ch-4); }
+    }
+    /* corner blocks (stepped) with rivets */
+    [[0,0],[cw-11,0],[0,ch-11],[cw-11,ch-11]].forEach(([x,y],k)=>{
+      for(let j=0;j<11;j++) for(let i=0;i<11;i++){
+        const fx=(k&1)? (10-i):i, fy=(k&2)? (10-j):j; if(fx+fy<5) continue;
+        const edge=(fx+fy===5)||i===0||j===0||i===10||j===10;
+        // only paint on the frame band (corner arms), keep inner area open
+        const inBand = (i<5&&k%2===0)||(i>5&&k%2===1)||(j<5&&k<2)||(j>5&&k>=2);
+        if(!inBand) continue;
+        px(x+i,y+j, edge?K : ((i+j)&1? L:M));
+      }
+    });
+    rivet(3,3); rivet(cw-5,3); rivet(3,ch-5); rivet(cw-5,ch-5);
+    /* skulls */
+    const SKULL=mir(["..KKK",".KLLL","KLLLL","KLKeL","KLKEL","KLLLK",".KLKL","..KKK"].map(r=>r.replace(/E/,'e')));
+    const skull=(x,y)=>{ art(SKULL,x,y,pal); };
+    skull(sk-4,-6);
+    skull(-5,Math.floor(ch/2)-4); skull(cw-4,Math.floor(ch/2)-4);
+    /* gargoyle guardians at the top corners */
+    const GH=mirF(["KK.....","KLK....","KLLKKKK","KMLLLLL",".KMLLLL",".KMKeLL",".KMLLLK","..KLKLK","...KLKL"].map(r=>r.replace('KeLL','KeLL')));
+    art(GH,-5,-6,pal); art(GH,cw-9,-6,pal);
+    /* cables: bottom sag between corners, two side hoses with plugs */
+    const x0=9, x1=cw-9;
+    for(let x=x0;x<=x1;x++){
+      const t=(x-x0)/(x1-x0), y=ch+1+Math.round(3*Math.sin(Math.PI*t));
+      px(x,y-1,K); px(x,y,(x&3)<2?'#ff4fd8':'#b02f98'); px(x,y+1,D); px(x,y+2,K);
+      if(x%11===5){ for(let j=-1;j<3;j++){ px(x,y+j,C2); px(x+1,y+j,j===-1||j===2?K:C); px(x+2,y+j,K);} }
+    }
+    function hose(side,y0,col,col2){
+      for(let i=1;i<=8;i++){
+        const x=side<0? -i : cw-1+i, y=y0+Math.floor(i/3);
+        px(x,y-1,K); px(x,y,(i&1)?col:col2); px(x,y+1,D); px(x,y+2,K);
+      }
+      const ex=side<0? -9:cw+8, yy=y0+2;
+      for(let j=-2;j<=3;j++) for(let i=0;i<3;i++) px(ex+(side<0?-i:i),yy+j,(i===0||j===-2||j===3)?K:(j&1?C:C2));
+    }
+    hose(-1,Math.floor(ch*.3),'#35e6ff','#1b7e9a'); hose(1,Math.floor(ch*.62),'#ff4fd8','#b02f98');
+    /* glow accents on skull eyes */
+    g.shadowBlur=0;
+  }
+  paint();
+  if(window.ResizeObserver) new ResizeObserver(paint).observe(P); else addEventListener('resize',paint);
+})();
 </script>
 </body>
 </html>
