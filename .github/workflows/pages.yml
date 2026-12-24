@@ -1,10 +1,13 @@
 name: pages
 # Живой фид + хостинг в одном: на сборке тянем BBC/ТАСС в news_en.json / news.json
 # и публикуем папку src/ на GitHub Pages. Страница читает свой же news_en.json (same-origin,
-# без CORS и без CSP-ограничений артефакта). Пока GitHub Pages не включён в настройках
-# репозитория, запускать только ВРУЧНУЮ (чтобы не слать письма об ошибках каждые 15 минут).
-# Когда Pages включат (Settings -> Pages -> Source: GitHub Actions), вернуть schedule/push.
+# без CORS и без CSP-ограничений артефакта). Репозиторий публичный — Pages включается
+# самим воркфлоу (enablement). Обновляется по расписанию (каждые 30 мин) и на каждый push.
 on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "*/30 * * * *"
   workflow_dispatch: {}
 
 permissions:
