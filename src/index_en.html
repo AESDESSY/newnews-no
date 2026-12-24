@@ -6,12 +6,12 @@
 <title>ORACLE — Dream Book × News Feed</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700;1,900&family=Forum&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700;1,900&family=Forum&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
 <style>
   :root{
     --bg:#05060f; --cyan:#35e6ff; --mag:#ff4fd8; --white:#eafcff; --gold:#ffd84a; --dim:#7f8fbf;
     --gothic:'Playfair Display', Georgia, 'Times New Roman', serif;
-    --goth2:'UnifrakturMaguntia','Playfair Display',Georgia,serif;
+    --goth2:'Space Mono','Roboto Mono',ui-monospace,monospace;
     --px:4px;
     --step-clip:polygon(0 12px,6px 12px,6px 6px,12px 6px,12px 0,calc(100% - 12px) 0,calc(100% - 12px) 6px,calc(100% - 6px) 6px,calc(100% - 6px) 12px,100% 12px,100% calc(100% - 12px),calc(100% - 6px) calc(100% - 12px),calc(100% - 6px) calc(100% - 6px),calc(100% - 12px) calc(100% - 6px),calc(100% - 12px) 100%,12px 100%,12px calc(100% - 6px),6px calc(100% - 6px),6px calc(100% - 12px),0 calc(100% - 12px));
     --bone-clip:polygon(0 20px,8px 20px,8px 12px,12px 12px,12px 8px,20px 8px,20px 0,calc(100% - 20px) 0,calc(100% - 20px) 8px,calc(100% - 12px) 8px,calc(100% - 12px) 12px,calc(100% - 8px) 12px,calc(100% - 8px) 20px,100% 20px,100% calc(100% - 20px),calc(100% - 8px) calc(100% - 20px),calc(100% - 8px) calc(100% - 12px),calc(100% - 12px) calc(100% - 12px),calc(100% - 12px) calc(100% - 8px),calc(100% - 20px) calc(100% - 8px),calc(100% - 20px) 100%,20px 100%,20px calc(100% - 8px),12px calc(100% - 8px),12px calc(100% - 12px),8px calc(100% - 12px),8px calc(100% - 20px),0 calc(100% - 20px));
@@ -114,14 +114,13 @@
     box-shadow:inset 1px 1px 0 #fff, inset -1px -1px 0 #3d4672, 0 0 6px rgba(53,230,255,.35)}
   .pbtn:nth-child(2){color:#7a0f2e} .pbtn:nth-child(3){color:#0b5a6a}
   .ptit{flex:1; text-align:center; text-shadow:0 0 8px var(--mag); white-space:nowrap; overflow:hidden}
-  .pbody{flex:1; min-height:0; display:flex; flex-direction:column; padding:12px 20px 8px; text-align:center}
-  #prophecy .pfx{flex:none; display:block; font-family:var(--goth2); font-weight:400; font-style:normal; font-synthesis:none;
-    font-size:clamp(24px,2.7vw,36px); color:var(--white); text-shadow:0 0 22px rgba(234,252,255,.35); line-height:1.05}
-  #ptail{flex:1; min-height:0; display:block; margin-top:8px; overflow:hidden;
-    font-family:var(--goth2); font-weight:400; font-style:normal; font-synthesis:none;
-    font-size:clamp(16px,1.5vw,21px); color:var(--cyan); line-height:1.34; text-shadow:0 0 16px rgba(53,230,255,.4);
-    transition:opacity .5s ease;
-    -webkit-mask-image:linear-gradient(180deg,#000 80%,transparent); mask-image:linear-gradient(180deg,#000 80%,transparent)}
+  .pbody{flex:1; min-height:0; display:block; overflow:hidden; padding:14px 22px 12px; text-align:center;
+    -webkit-mask-image:linear-gradient(180deg,#000 84%,transparent); mask-image:linear-gradient(180deg,#000 84%,transparent)}
+  #prophecy .pfx{display:inline; font-family:var(--goth2); font-weight:700; font-style:normal;
+    font-size:clamp(15px,1.5vw,21px); color:var(--white); text-shadow:0 0 18px rgba(234,252,255,.3); line-height:1.55}
+  #ptail{display:inline; font-family:var(--goth2); font-weight:400; font-style:normal;
+    font-size:clamp(15px,1.5vw,21px); color:var(--cyan); line-height:1.55; text-shadow:0 0 16px rgba(53,230,255,.4);
+    transition:opacity .4s ease}
   #ptail .kw{color:var(--mag); text-shadow:0 0 20px rgba(255,79,216,.7); font-weight:400}
   #ptail.fade{opacity:0}
 
@@ -187,7 +186,7 @@
       <div class="pbar"><span class="pbtn">SYS</span><span class="pbtn">DEL</span><span class="pbtn">INS</span>
         <span class="ptit">☩ PROPHECY.EXE ☩</span></div>
       <div class="pbody">
-        <span class="pfx">If you dreamed of</span>
+        <span class="pfx">If you dreamed about</span>
         <span id="ptail">…</span>
       </div>
     </div></div>
@@ -508,12 +507,19 @@ placeWindows();
 /* ===================== reveal ===================== */
 function highlight(text, stems){ return text.replace(/[A-Za-z]+/g, w=> stems.includes(stem(w))? `<span class="hit">${w}</span>` : w); }
 const pad=n=>String(n).padStart(2,'0');
+function shortInterp(t){
+  let parts=(t.match(/[^.!?]+[.!?]+/g)||[t]).map(s=>s.trim()).filter(Boolean);
+  let start=parts.length>2?Math.floor(Math.random()*(parts.length-1)):0;
+  let pick=parts.slice(start,start+2).join(' ');
+  pick=pick.replace(/^To (dream|see|imagine|behold|think|feel|be|have|hear)\b[^,.]*,\s*/i,'');
+  return pick.charAt(0).toUpperCase()+pick.slice(1);
+}
 function reveal(item,m){
   const e=m.e;
-  // prophecy: prefix fixed, only tail changes
+  // prophecy: prefix "If you dreamed about" fixed, only the word + short interpretation change
   const tail=$('ptail'); tail.classList.add('fade');
   setTimeout(()=>{
-    tail.innerHTML=` <span class="kw">“${e.w.toLowerCase()}”</span> — ${e.t}`;
+    tail.innerHTML=` <span class="kw">${e.w.toLowerCase()}</span> — ${shortInterp(e.t)}`;
     tail.classList.remove('fade');
   },500);
   makeSigil(e.w);
